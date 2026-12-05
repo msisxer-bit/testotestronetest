@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Мой первый сайт с аккаунтами</title>
+<style>
+  :root {
+    --bg: #f5f7f4;
+    --card: #ffffff;
+    --text: #1d2b24;
+    --muted: #5d6b64;
+    --accent: #1f6f52;
+    --accent-text: #ffffff;
+    --border: #d5ddd8;
+    --error: #b3261e;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #121a16;
+      --card: #1b2621;
+      --text: #e8efeb;
+      --muted: #9aaba2;
+      --accent: #4cc19a;
+      --accent-text: #0d1a14;
+      --border: #2f3e37;
+      --error: #ff8a80;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    padding: 20px;
+    background: var(--bg);
+    color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    line-height: 1.5;
+  }
+  main {
+    width: 100%;
+    max-width: 400px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 28px;
+  }
+  h1 { margin: 0 0 4px; font-size: 1.5rem; }
+  p.sub { margin: 0 0 20px; color: var(--muted); }
+  label { display: block; margin: 14px 0 4px; font-size: .9rem; }
+  input {
+    width: 100%;
+    padding: 10px 12px;
+    font: inherit;
+    color: var(--text);
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+  }
+  input:focus-visible, button:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  button {
+    font: inherit;
+    cursor: pointer;
+    border-radius: 8px;
+    padding: 11px 14px;
+  }
+  .primary {
+    width: 100%;
+    margin-top: 20px;
+    border: 0;
+    background: var(--accent);
+    color: var(--accent-text);
+    font-weight: 600;
+  }
+  .primary:disabled { opacity: .6; cursor: wait; }
+  .link {
+    background: none;
+    border: 0;
+    padding: 0;
+    color: var(--accent);
+    text-decoration: underline;
+  }
+  .switch { margin: 16px 0 0; text-align: center; color: var(--muted); font-size: .9rem; }
+  .msg { min-height: 1.4em; margin: 14px 0 0; font-size: .9rem; }
+  .msg.error { color: var(--error); }
+  .msg.ok { color: var(--accent); }
+  .hidden { display: none; }
+  .email { font-weight: 600; word-break: break-all; }
+</style>
+</head>
+<body>
+<main>
+
+  <!-- Экран: вход / регистрация -->
+  <section id="auth-view">
+    <h1 id="title">Вход</h1>
+    <p class="sub" id="subtitle">Войдите в свой аккаунт.</p>
+
+    <form id="auth-form" novalidate>
+      <label for="email">Электронная почта</label>
+      <input id="email" type="email" autocomplete="email" required>
+
+      <label for="password">Пароль (минимум 6 символов)</label>
+      <input id="password" type="password" autocomplete="current-password" minlength="6" required>
+
+      <button class="primary" id="submit" type="submit">Войти</button>
+    </form>
+
+    <p class="switch">
+      <span id="switch-text">Нет аккаунта?</span>
+      <button class="link" id="switch-btn" type="button">Зарегистрироваться</button>
+    </p>
+    <p class="msg" id="msg" role="status"></p>
+  </section>
+
+  <!-- Экран: пользователь вошёл -->
+  <section id="user-view" class="hidden">
+    <h1>Привет!</h1>
+    <p class="sub">Вы вошли как <span class="email" id="user-email"></span></p>
+    <button class="primary" id="logout" type="button">Выйти</button>
+  </section>
+
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+  // ====== ВСТАВЬ СВОИ ДАННЫЕ ИЗ SUPABASE (Project Settings → API) ======
+  const SUPABASE_URL = "https://rfifqgrjhgjiekwpcrsx.supabase.co";
+  const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJmaWZxZ3JqaGdqaWVrd3BjcnN4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0NjAxNjksImV4cCI6MjExMjAzNjE2OX0.zRLNoi7nPA_fbCEDi8k5txpGYV5qKKq5D3NF4Ar5if8";
+  // anon-ключ публичный, его можно хранить в коде.
+  // service_role-ключ НИКОГДА сюда не вставляй.
+  // ====================================================================
+
+  const configured = !SUPABASE_URL.includes("ВАШ-ПРОЕКТ");
+  const db = configured ? supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+
+  const $ = (id) => document.getElementById(id);
+  let mode = "login"; // "login" или "signup"
+
+  function say(text, type) {
+    const el = $("msg");
+    el.textContent = text || "";
+    el.className = "msg " + (type || "");
+  }
+
+  function setMode(next) {
+    mode = next;
+    const login = mode === "login";
+    $("title").textContent = login ? "Вход" : "Регистрация";
+    $("subtitle").textContent = login ? "Войдите в свой аккаунт." : "Создайте аккаунт за минуту.";
+    $("submit").textContent = login ? "Войти" : "Зарегистрироваться";
+    $("switch-text").textContent = login ? "Нет аккаунта?" : "Уже есть аккаунт?";
+    $("switch-btn").textContent = login ? "Зарегистрироваться" : "Войти";
+    $("password").autocomplete = login ? "current-password" : "new-password";
+    say("");
+  }
+
+  function showUser(user) {
+    const loggedIn = !!user;
+    $("auth-view").classList.toggle("hidden", loggedIn);
+    $("user-view").classList.toggle("hidden", !loggedIn);
+    if (loggedIn) $("user-email").textContent = user.email;
+  }
+
+  function translateError(message) {
+    const m = (message || "").toLowerCase();
+    if (m.includes("invalid login")) return "Неверная почта или пароль.";
+    if (m.includes("already registered")) return "Эта почта уже зарегистрирована. Попробуйте войти.";
+    if (m.includes("email not confirmed")) return "Подтвердите почту: мы отправили вам письмо со ссылкой.";
+    if (m.includes("password")) return "Пароль слишком короткий. Нужно минимум 6 символов.";
+    if (m.includes("rate limit")) return "Слишком много попыток. Подождите немного и повторите.";
+    return "Не получилось: " + message;
+  }
+
+  $("switch-btn").addEventListener("click", () => setMode(mode === "login" ? "signup" : "login"));
+
+  $("auth-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (!configured) {
+      say("Сначала вставьте данные Supabase в index.html (см. инструкцию).", "error");
+      return;
+    }
+    const email = $("email").value.trim();
+    const password = $("password").value;
+    if (!email || password.length < 6) {
+      say("Введите почту и пароль не короче 6 символов.", "error");
+      return;
+    }
+
+    $("submit").disabled = true;
+    say("Секунду…");
+    try {
+      if (mode === "signup") {
+        const { data, error } = await db.auth.signUp({ email, password });
+        if (error) throw error;
+        if (data.session) {
+          showUser(data.user);
+        } else {
+          say("Готово! Мы отправили письмо. Перейдите по ссылке в нём и затем войдите.", "ok");
+          setMode("login");
+          say("Готово! Мы отправили письмо. Перейдите по ссылке в нём и затем войдите.", "ok");
+        }
+      } else {
+        const { data, error } = await db.auth.signInWithPassword({ email, password });
+        if (error) throw error;
+        showUser(data.user);
+        say("");
+      }
+    } catch (err) {
+      say(translateError(err.message), "error");
+    } finally {
+      $("submit").disabled = false;
+    }
+  });
+
+  $("logout").addEventListener("click", async () => {
+    if (db) await db.auth.signOut();
+    showUser(null);
+    setMode("login");
+  });
+
+  // Если человек уже входил раньше, показываем его сразу
+  if (db) {
+    db.auth.getSession().then(({ data }) => showUser(data.session ? data.session.user : null));
+  }
+</script>
+</body>
+</html>
