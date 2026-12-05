@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Мой первый сайт с аккаунтами</title>
+<title>Мой сайт</title>
 <style>
   :root {
     --bg: #f5f7f4;
@@ -30,26 +30,66 @@
   * { box-sizing: border-box; }
   body {
     margin: 0;
-    min-height: 100vh;
-    display: grid;
-    place-items: center;
-    padding: 20px;
     background: var(--bg);
     color: var(--text);
     font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     line-height: 1.5;
   }
-  main {
-    width: 100%;
-    max-width: 400px;
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 20px;
+    padding: 12px 20px;
+    background: var(--card);
+    border-bottom: 1px solid var(--border);
+  }
+  .logo { font-weight: 700; font-size: 1.1rem; margin-right: auto; }
+  nav { display: flex; gap: 4px; }
+  nav a, .profile-btn {
+    color: var(--text);
+    text-decoration: none;
+    padding: 8px 12px;
+    border-radius: 8px;
+  }
+  nav a:hover, .profile-btn:hover { background: var(--bg); }
+  nav a.active { background: var(--bg); font-weight: 600; }
+  .profile-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border: 1px solid var(--border);
+    font: inherit;
+    background: none;
+    cursor: pointer;
+    color: var(--text);
+  }
+  .avatar {
+    width: 26px; height: 26px;
+    display: grid; place-items: center;
+    border-radius: 50%;
+    background: var(--accent);
+    color: var(--accent-text);
+    font-size: .85rem;
+    font-weight: 700;
+  }
+  a:focus-visible, button:focus-visible, input:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  main { max-width: 520px; margin: 32px auto; padding: 0 20px; }
+  .card {
     background: var(--card);
     border: 1px solid var(--border);
     border-radius: 12px;
-    padding: 28px;
+    padding: 24px;
+    margin-bottom: 16px;
   }
-  h1 { margin: 0 0 4px; font-size: 1.5rem; }
-  p.sub { margin: 0 0 20px; color: var(--muted); }
-  label { display: block; margin: 14px 0 4px; font-size: .9rem; }
+  h1 { margin: 0 0 6px; font-size: 1.5rem; }
+  h2 { margin: 0 0 10px; font-size: 1.1rem; }
+  p { margin: 0 0 10px; }
+  .muted { color: var(--muted); }
+  label { display: block; margin: 12px 0 4px; font-size: .9rem; }
   input {
     width: 100%;
     padding: 10px 12px;
@@ -59,175 +99,300 @@
     border: 1px solid var(--border);
     border-radius: 8px;
   }
-  input:focus-visible, button:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
-  }
-  button {
+  button.primary {
+    margin-top: 16px;
+    padding: 10px 16px;
     font: inherit;
-    cursor: pointer;
-    border-radius: 8px;
-    padding: 11px 14px;
-  }
-  .primary {
-    width: 100%;
-    margin-top: 20px;
+    font-weight: 600;
     border: 0;
+    border-radius: 8px;
     background: var(--accent);
     color: var(--accent-text);
-    font-weight: 600;
+    cursor: pointer;
   }
-  .primary:disabled { opacity: .6; cursor: wait; }
-  .link {
+  button.primary:disabled { opacity: .6; cursor: wait; }
+  button.secondary {
+    margin-top: 16px;
+    padding: 10px 16px;
+    font: inherit;
+    border: 1px solid var(--border);
+    border-radius: 8px;
     background: none;
-    border: 0;
-    padding: 0;
-    color: var(--accent);
-    text-decoration: underline;
+    color: var(--text);
+    cursor: pointer;
   }
-  .switch { margin: 16px 0 0; text-align: center; color: var(--muted); font-size: .9rem; }
-  .msg { min-height: 1.4em; margin: 14px 0 0; font-size: .9rem; }
+  .link { background: none; border: 0; padding: 0; font: inherit; color: var(--accent); text-decoration: underline; cursor: pointer; }
+  .msg { min-height: 1.4em; margin: 10px 0 0; font-size: .9rem; }
   .msg.error { color: var(--error); }
   .msg.ok { color: var(--accent); }
+  .row { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--border); }
+  .row:last-of-type { border-bottom: 0; }
+  .row b { word-break: break-all; text-align: right; }
   .hidden { display: none; }
-  .email { font-weight: 600; word-break: break-all; }
 </style>
 </head>
 <body>
+
+<header>
+  <span class="logo">Мой сайт</span>
+  <nav>
+    <a href="#home" data-page="home">Главная</a>
+    <a href="#catalog" data-page="catalog">Каталог</a>
+    <a href="#about" data-page="about">О нас</a>
+  </nav>
+  <a class="profile-btn" href="#profile" id="profile-btn"></a>
+</header>
+
 <main>
 
-  <!-- Экран: вход / регистрация -->
-  <section id="auth-view">
-    <h1 id="title">Вход</h1>
-    <p class="sub" id="subtitle">Войдите в свой аккаунт.</p>
-
-    <form id="auth-form" novalidate>
-      <label for="email">Электронная почта</label>
-      <input id="email" type="email" autocomplete="email" required>
-
-      <label for="password">Пароль (минимум 6 символов)</label>
-      <input id="password" type="password" autocomplete="current-password" minlength="6" required>
-
-      <button class="primary" id="submit" type="submit">Войти</button>
-    </form>
-
-    <p class="switch">
-      <span id="switch-text">Нет аккаунта?</span>
-      <button class="link" id="switch-btn" type="button">Зарегистрироваться</button>
-    </p>
-    <p class="msg" id="msg" role="status"></p>
+  <!-- Главная -->
+  <section data-view="home" class="hidden">
+    <div class="card">
+      <h1>Добро пожаловать</h1>
+      <p class="muted">Это тестовый сайт. Здесь появится ваш магазин.</p>
+      <p id="home-hello" class="muted"></p>
+    </div>
   </section>
 
-  <!-- Экран: пользователь вошёл -->
-  <section id="user-view" class="hidden">
-    <h1>Привет!</h1>
-    <p class="sub">Вы вошли как <span class="email" id="user-email"></span></p>
-    <button class="primary" id="logout" type="button">Выйти</button>
+  <!-- Каталог -->
+  <section data-view="catalog" class="hidden">
+    <div class="card">
+      <h1>Каталог</h1>
+      <p class="muted">Здесь будут товары. Пока раздел пустой.</p>
+    </div>
+  </section>
+
+  <!-- О нас -->
+  <section data-view="about" class="hidden">
+    <div class="card">
+      <h1>О нас</h1>
+      <p class="muted">Здесь будет рассказ о вас и ваших продуктах.</p>
+    </div>
+  </section>
+
+  <!-- Вход / регистрация -->
+  <section data-view="auth" class="hidden">
+    <div class="card">
+      <h1 id="auth-title">Вход</h1>
+      <p class="muted" id="auth-sub">Войдите, чтобы открыть профиль.</p>
+      <form id="auth-form" novalidate>
+        <label for="email">Электронная почта</label>
+        <input id="email" type="email" autocomplete="email" required>
+        <label for="password">Пароль (минимум 6 символов)</label>
+        <input id="password" type="password" autocomplete="current-password" minlength="6" required>
+        <button class="primary" id="auth-submit" type="submit">Войти</button>
+      </form>
+      <p class="msg" id="auth-msg" role="status"></p>
+      <p class="muted">
+        <span id="switch-text">Нет аккаунта?</span>
+        <button class="link" id="switch-btn" type="button">Зарегистрироваться</button>
+      </p>
+    </div>
+  </section>
+
+  <!-- Профиль -->
+  <section data-view="profile" class="hidden">
+    <div class="card">
+      <h1>Профиль</h1>
+      <div class="row"><span class="muted">Имя</span><b id="p-name"></b></div>
+      <div class="row"><span class="muted">Почта</span><b id="p-email"></b></div>
+      <div class="row"><span class="muted">Дата регистрации</span><b id="p-date"></b></div>
+    </div>
+
+    <div class="card">
+      <h2>Изменить имя</h2>
+      <form id="name-form">
+        <label for="new-name">Ваше имя</label>
+        <input id="new-name" type="text" maxlength="50" autocomplete="name">
+        <button class="primary" type="submit">Сохранить имя</button>
+      </form>
+      <p class="msg" id="name-msg" role="status"></p>
+    </div>
+
+    <div class="card">
+      <h2>Изменить пароль</h2>
+      <form id="pass-form">
+        <label for="new-pass">Новый пароль (минимум 6 символов)</label>
+        <input id="new-pass" type="password" minlength="6" autocomplete="new-password">
+        <button class="primary" type="submit">Сменить пароль</button>
+      </form>
+      <p class="msg" id="pass-msg" role="status"></p>
+    </div>
+
+    <button class="secondary" id="logout" type="button">Выйти из аккаунта</button>
   </section>
 
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
-  // ====== ВСТАВЬ СВОИ ДАННЫЕ ИЗ SUPABASE (Project Settings → API) ======
   const SUPABASE_URL = "https://rfifqgrjhgjiekwpcrsx.supabase.co";
   const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJmaWZxZ3JqaGdqaWVrd3BjcnN4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0NjAxNjksImV4cCI6MjExMjAzNjE2OX0.zRLNoi7nPA_fbCEDi8k5txpGYV5qKKq5D3NF4Ar5if8";
-  // anon-ключ публичный, его можно хранить в коде.
-  // service_role-ключ НИКОГДА сюда не вставляй.
-  // ====================================================================
 
-  const configured = !SUPABASE_URL.includes("ВАШ-ПРОЕКТ");
-  const db = configured ? supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
-
+  const db = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
   const $ = (id) => document.getElementById(id);
-  let mode = "login"; // "login" или "signup"
 
-  function say(text, type) {
-    const el = $("msg");
+  let user = null;
+  let authMode = "login";
+
+  function say(id, text, type) {
+    const el = $(id);
     el.textContent = text || "";
     el.className = "msg " + (type || "");
   }
 
-  function setMode(next) {
-    mode = next;
-    const login = mode === "login";
-    $("title").textContent = login ? "Вход" : "Регистрация";
-    $("subtitle").textContent = login ? "Войдите в свой аккаунт." : "Создайте аккаунт за минуту.";
-    $("submit").textContent = login ? "Войти" : "Зарегистрироваться";
-    $("switch-text").textContent = login ? "Нет аккаунта?" : "Уже есть аккаунт?";
-    $("switch-btn").textContent = login ? "Зарегистрироваться" : "Войти";
-    $("password").autocomplete = login ? "current-password" : "new-password";
-    say("");
-  }
-
-  function showUser(user) {
-    const loggedIn = !!user;
-    $("auth-view").classList.toggle("hidden", loggedIn);
-    $("user-view").classList.toggle("hidden", !loggedIn);
-    if (loggedIn) $("user-email").textContent = user.email;
+  function displayName(u) {
+    return (u.user_metadata && u.user_metadata.name) || u.email.split("@")[0];
   }
 
   function translateError(message) {
     const m = (message || "").toLowerCase();
     if (m.includes("invalid login")) return "Неверная почта или пароль.";
     if (m.includes("already registered")) return "Эта почта уже зарегистрирована. Попробуйте войти.";
-    if (m.includes("email not confirmed")) return "Подтвердите почту: мы отправили вам письмо со ссылкой.";
+    if (m.includes("email not confirmed")) return "Подтвердите почту: мы отправили письмо со ссылкой.";
+    if (m.includes("same password")) return "Новый пароль совпадает со старым.";
     if (m.includes("password")) return "Пароль слишком короткий. Нужно минимум 6 символов.";
     if (m.includes("rate limit")) return "Слишком много попыток. Подождите немного и повторите.";
     return "Не получилось: " + message;
   }
 
-  $("switch-btn").addEventListener("click", () => setMode(mode === "login" ? "signup" : "login"));
+  // ---------- Шапка ----------
+  function renderHeader() {
+    const btn = $("profile-btn");
+    if (user) {
+      const name = displayName(user);
+      btn.innerHTML = '<span class="avatar"></span><span></span>';
+      btn.children[0].textContent = name.charAt(0).toUpperCase();
+      btn.children[1].textContent = name;
+    } else {
+      btn.textContent = "Войти";
+    }
+    $("home-hello").textContent = user ? "Вы вошли как " + displayName(user) + "." : "Вы не вошли в аккаунт.";
+  }
+
+  // ---------- Страницы ----------
+  function renderProfile() {
+    $("p-name").textContent = displayName(user);
+    $("p-email").textContent = user.email;
+    $("p-date").textContent = new Date(user.created_at).toLocaleDateString("ru-RU");
+    $("new-name").value = (user.user_metadata && user.user_metadata.name) || "";
+  }
+
+  function show() {
+    let page = location.hash.replace("#", "") || "home";
+    const pages = ["home", "catalog", "about", "profile"];
+    if (!pages.includes(page)) page = "home";
+
+    let view = page;
+    if (page === "profile") view = user ? "profile" : "auth";
+
+    document.querySelectorAll("[data-view]").forEach((el) => {
+      el.classList.toggle("hidden", el.dataset.view !== view);
+    });
+    document.querySelectorAll("nav a").forEach((a) => {
+      a.classList.toggle("active", a.dataset.page === page);
+    });
+    if (view === "profile") renderProfile();
+  }
+
+  function setUser(u) {
+    user = u;
+    renderHeader();
+    show();
+  }
+
+  // ---------- Вход / регистрация ----------
+  function setAuthMode(mode) {
+    authMode = mode;
+    const login = mode === "login";
+    $("auth-title").textContent = login ? "Вход" : "Регистрация";
+    $("auth-sub").textContent = login ? "Войдите, чтобы открыть профиль." : "Создайте аккаунт за минуту.";
+    $("auth-submit").textContent = login ? "Войти" : "Зарегистрироваться";
+    $("switch-text").textContent = login ? "Нет аккаунта?" : "Уже есть аккаунт?";
+    $("switch-btn").textContent = login ? "Зарегистрироваться" : "Войти";
+    $("password").autocomplete = login ? "current-password" : "new-password";
+    say("auth-msg", "");
+  }
+
+  $("switch-btn").addEventListener("click", () => setAuthMode(authMode === "login" ? "signup" : "login"));
 
   $("auth-form").addEventListener("submit", async (e) => {
     e.preventDefault();
-    if (!configured) {
-      say("Сначала вставьте данные Supabase в index.html (см. инструкцию).", "error");
-      return;
-    }
     const email = $("email").value.trim();
     const password = $("password").value;
     if (!email || password.length < 6) {
-      say("Введите почту и пароль не короче 6 символов.", "error");
+      say("auth-msg", "Введите почту и пароль не короче 6 символов.", "error");
       return;
     }
-
-    $("submit").disabled = true;
-    say("Секунду…");
+    $("auth-submit").disabled = true;
+    say("auth-msg", "Секунду…");
     try {
-      if (mode === "signup") {
+      if (authMode === "signup") {
         const { data, error } = await db.auth.signUp({ email, password });
         if (error) throw error;
         if (data.session) {
-          showUser(data.user);
+          setUser(data.user);
         } else {
-          say("Готово! Мы отправили письмо. Перейдите по ссылке в нём и затем войдите.", "ok");
-          setMode("login");
-          say("Готово! Мы отправили письмо. Перейдите по ссылке в нём и затем войдите.", "ok");
+          setAuthMode("login");
+          say("auth-msg", "Готово! Мы отправили письмо. Перейдите по ссылке в нём и затем войдите.", "ok");
         }
       } else {
         const { data, error } = await db.auth.signInWithPassword({ email, password });
         if (error) throw error;
-        showUser(data.user);
-        say("");
+        $("password").value = "";
+        say("auth-msg", "");
+        setUser(data.user);
       }
     } catch (err) {
-      say(translateError(err.message), "error");
+      say("auth-msg", translateError(err.message), "error");
     } finally {
-      $("submit").disabled = false;
+      $("auth-submit").disabled = false;
     }
   });
 
-  $("logout").addEventListener("click", async () => {
-    if (db) await db.auth.signOut();
-    showUser(null);
-    setMode("login");
+  // ---------- Профиль: имя, пароль, выход ----------
+  $("name-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const name = $("new-name").value.trim();
+    if (!name) { say("name-msg", "Введите имя.", "error"); return; }
+    say("name-msg", "Сохраняем…");
+    const { data, error } = await db.auth.updateUser({ data: { name } });
+    if (error) { say("name-msg", translateError(error.message), "error"); return; }
+    say("name-msg", "Имя сохранено.", "ok");
+    setUser(data.user);
   });
 
-  // Если человек уже входил раньше, показываем его сразу
-  if (db) {
-    db.auth.getSession().then(({ data }) => showUser(data.session ? data.session.user : null));
-  }
+  $("pass-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const password = $("new-pass").value;
+    if (password.length < 6) { say("pass-msg", "Пароль должен быть не короче 6 символов.", "error"); return; }
+    say("pass-msg", "Сохраняем…");
+    const { error } = await db.auth.updateUser({ password });
+    if (error) { say("pass-msg", translateError(error.message), "error"); return; }
+    $("new-pass").value = "";
+    say("pass-msg", "Пароль изменён.", "ok");
+  });
+
+  $("logout").addEventListener("click", async () => {
+    await db.auth.signOut();
+    location.hash = "#home";
+    setUser(null);
+  });
+
+  // ---------- Запуск ----------
+  window.addEventListener("hashchange", show);
+
+  // Срабатывает при загрузке, входе, выходе и при переходе по ссылке из письма
+  db.auth.onAuthStateChange((event, session) => {
+    const u = session ? session.user : null;
+    if (event === "SIGNED_IN" || event === "SIGNED_OUT" || event === "INITIAL_SESSION" || event === "USER_UPDATED") {
+      setUser(u);
+    }
+  });
+
+  setAuthMode("login");
+  renderHeader();
+  show();
 </script>
 </body>
 </html>
